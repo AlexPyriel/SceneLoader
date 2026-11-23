@@ -22,7 +22,12 @@ Assembly name: `GDF.SceneLoader`
 - `GetState` reports the externally visible state of a scene reference.
 - Manual flow support:
   - `ActivateScene` activates a loaded scene by `AssetReference`;
-  - `UnloadScene` releases a loaded scene by reference.
+  - `UnloadScene` releases a loaded scene by reference, including a preloaded scene that was never activated;
+  - a second `UnloadScene` for the same scene waits for the first one;
+  - unloading the last loaded scene is refused with an error result, because Unity cannot unload it.
+- A `LoadSceneMode.Single` transition first releases preloaded scenes, which would otherwise hold Unity's scene queue.
+- A scene unloaded outside the loader is forgotten, so it can be loaded again.
+- Progress is reported only when it changes by a whole percent.
 - Explicit operation result via `LoadResult`.
 
 ## Requirements
@@ -36,7 +41,7 @@ Assembly name: `GDF.SceneLoader`
 Add this dependency to `Packages/manifest.json`:
 
 ```json
-"com.gdf.scene-loader": "https://github.com/AlexPyriel/SceneLoader.git#v2.0.0"
+"com.gdf.scene-loader": "https://github.com/AlexPyriel/SceneLoader.git#v3.0.0"
 ```
 
 For development tracking (not recommended for production), use `#main` instead of a tag.
@@ -44,7 +49,7 @@ For development tracking (not recommended for production), use `#main` instead o
 You can also install it from Unity Package Manager:
 
 - `Window -> Package Manager -> + -> Add package from git URL...`
-- `https://github.com/AlexPyriel/SceneLoader.git#v2.0.0`
+- `https://github.com/AlexPyriel/SceneLoader.git#v3.0.0`
 
 ## Quick Start
 
@@ -111,6 +116,12 @@ if (_sceneLoader.GetState(gameplaySceneReference) == ESceneLoadState.Loading)
     return;
 }
 ```
+
+## Tests
+
+EditMode tests run in any project that lists the package in `testables`. Play Mode tests load real Addressables
+scenes and compile only with the `GDF_PACKAGE_TEST_HOST` scripting define, in a dedicated test project that provides
+the test scenes.
 
 ## Assembly Definition Notes
 

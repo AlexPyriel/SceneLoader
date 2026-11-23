@@ -18,15 +18,18 @@ namespace SceneLoader.Internal.Execution
     {
         private readonly IAddressableSceneLoader _sceneLoadService;
         private readonly SceneLoadRegistry _sceneRegistry;
+        private readonly ISceneActivationState _activationState;
         private readonly CancellationToken _disposeToken;
 
         internal SceneLoadExecutor(
             IAddressableSceneLoader sceneLoadService,
             SceneLoadRegistry sceneRegistry,
+            ISceneActivationState activationState,
             CancellationToken disposeToken)
         {
             _sceneLoadService = sceneLoadService ?? throw new ArgumentNullException(nameof(sceneLoadService));
             _sceneRegistry = sceneRegistry ?? throw new ArgumentNullException(nameof(sceneRegistry));
+            _activationState = activationState ?? throw new ArgumentNullException(nameof(activationState));
             _disposeToken = disposeToken;
         }
 
@@ -111,6 +114,14 @@ namespace SceneLoader.Internal.Execution
         {
             cancellationToken.ThrowIfCancellationRequested();
 
+            if (loadRequest.LoadSceneMode == LoadSceneMode.Single)
+            {
+                // A preloaded scene stalls Unity's scene queue: the new scene would wait behind it forever.
+                await CleanupLoadedScenes(_sceneRegistry.SnapshotLoadedScenes().FindAll(scene => !_activationState.IsActivated(scene.Handle)),
+                    removeFromRegistryOnSuccess: true);
+                cancellationToken.ThrowIfCancellationRequested();
+            }
+
             AsyncOperationHandle<SceneInstance> sceneHandle = await _sceneLoadService.LoadScene(
                 loadRequest.SceneReference,
                 loadRequest.LoadSceneMode,
@@ -152,6 +163,10 @@ namespace SceneLoader.Internal.Execution
             {
                 return;
             }
+
+            // Held scenes first: Unity queues every other unload behind a scene waiting for activation.
+            loadedScenes = new List<LoadedSceneState>(loadedScenes);
+            loadedScenes.Sort((left, right) => _activationState.IsActivated(left.Handle).CompareTo(_activationState.IsActivated(right.Handle)));
 
             foreach (LoadedSceneState loadedScene in loadedScenes)
             {

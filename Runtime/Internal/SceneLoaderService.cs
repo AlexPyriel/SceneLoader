@@ -32,6 +32,7 @@ namespace SceneLoader.Internal
             _sceneLoadExecutor = new SceneLoadExecutor(
                 sceneLoadService ?? throw new ArgumentNullException(nameof(sceneLoadService)),
                 _sceneRegistry,
+                _sceneActivationState,
                 _disposeToken);
         }
 
@@ -43,6 +44,7 @@ namespace SceneLoader.Internal
                 return ESceneLoadState.None;
             }
 
+            ForgetIfGone(sceneGuid);
             return _sceneRegistry.GetState(sceneGuid);
         }
 
@@ -58,6 +60,7 @@ namespace SceneLoader.Internal
                 return LoadResult.CreateError(SceneLoaderMessages.INVALID_SCENE_REFERENCE);
             }
 
+            ForgetIfGone(sceneGuid);
             if (!TryAcquireLoadRequest(
                     sceneReference,
                     sceneGuid,
@@ -115,18 +118,19 @@ namespace SceneLoader.Internal
                 return LoadResult.CreateError(SceneLoaderMessages.SINGLE_TRANSITION_IN_PROGRESS);
             }
 
+            ForgetIfGone(sceneGuid);
             if (!_sceneRegistry.TryGetLoadedScene(sceneGuid, out LoadedSceneState loadedScene))
             {
                 return LoadResult.CreateError(SceneLoaderMessages.NotLoaded(sceneGuid));
             }
 
-            if (IsActiveScene(loadedScene))
-            {
-                return LoadResult.CreateError(SceneLoaderMessages.AlreadyActive(sceneGuid));
-            }
-
             try
             {
+                if (IsActiveScene(loadedScene))
+                {
+                    return LoadResult.CreateError(SceneLoaderMessages.AlreadyActive(sceneGuid));
+                }
+
                 _disposeToken.ThrowIfCancellationRequested();
                 await _sceneLoadExecutor.ActivateLoadedScene(loadedScene, _disposeToken);
                 return LoadResult.CreateSuccess();
@@ -154,6 +158,12 @@ namespace SceneLoader.Internal
                 return LoadResult.CreateError(SceneLoaderMessages.SERVICE_DISPOSED);
             }
 
+            if (_sceneRegistry.TryGetInFlightUnload(sceneGuid, out UniTaskCompletionSource<LoadResult> inFlightUnload))
+            {
+                return await inFlightUnload.Task;
+            }
+
+            ForgetIfGone(sceneGuid);
             if (!_sceneRegistry.TryGetLoadedScene(sceneGuid, out LoadedSceneState loadedScene))
             {
                 return LoadResult.CreateError(SceneLoaderMessages.NotLoaded(sceneGuid));
@@ -165,19 +175,36 @@ namespace SceneLoader.Internal
                 return LoadResult.CreateError(SceneLoaderMessages.LAST_LOADED_SINGLE_SCENE_UNLOAD_NOT_SUPPORTED);
             }
 
+            bool activated = _sceneActivationState.IsActivated(loadedScene.Handle);
+            if (activated && _sceneActivationState.CountLoadedScenes() - _sceneRegistry.CountInFlightActivatedUnloads() <= 1)
+            {
+                // Unity keeps its last scene loaded and still reports the unload as done.
+                return LoadResult.CreateError(SceneLoaderMessages.LAST_LOADED_SCENE_UNLOAD_NOT_SUPPORTED);
+            }
+
+            UniTaskCompletionSource<LoadResult> unload = new();
+            _sceneRegistry.AddInFlightUnload(sceneGuid, unload, activated);
+            LoadResult result;
             try
             {
                 _disposeToken.ThrowIfCancellationRequested();
-                return await _sceneLoadExecutor.UnloadLoadedScene(loadedScene, _disposeToken);
+                result = await _sceneLoadExecutor.UnloadLoadedScene(loadedScene, _disposeToken);
             }
             catch (OperationCanceledException) when (_disposeToken.IsCancellationRequested)
             {
-                return LoadResult.CreateError(SceneLoaderMessages.UNLOAD_CANCELED_BY_DISPOSE);
+                result = LoadResult.CreateError(SceneLoaderMessages.UNLOAD_CANCELED_BY_DISPOSE);
             }
             catch (Exception exception)
             {
-                return LoadResult.CreateError(exception.Message);
+                result = LoadResult.CreateError(exception.Message);
             }
+            finally
+            {
+                _sceneRegistry.RemoveInFlightUnload(sceneGuid, unload);
+            }
+
+            unload.TrySetResult(result);
+            return result;
         }
 
         /// <inheritdoc />
@@ -305,6 +332,21 @@ namespace SceneLoader.Internal
             foreach (LoadRequestState request in loadRequests)
             {
                 request.Cancel(reason);
+            }
+        }
+
+        private void ForgetIfGone(string sceneGuid)
+        {
+            if (!_sceneRegistry.TryGetLoadedScene(sceneGuid, out LoadedSceneState loadedScene) ||
+                _sceneActivationState.Exists(loadedScene.Handle))
+            {
+                return;
+            }
+
+            // Unloaded outside the loader: stop tracking it and give the handle back to Addressables.
+            if (_sceneRegistry.TryRemoveLoadedSceneIfTracked(sceneGuid, loadedScene.Handle) && loadedScene.Handle.IsValid())
+            {
+                Addressables.Release(loadedScene.Handle);
             }
         }
 

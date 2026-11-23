@@ -1,4 +1,5 @@
 using SceneLoader.Internal;
+using UnityEngine.ResourceManagement.AsyncOperations;
 using UnityEngine.ResourceManagement.ResourceProviders;
 
 namespace SceneLoader.Tests.EditMode
@@ -14,9 +15,18 @@ namespace SceneLoader.Tests.EditMode
         internal bool IsActiveResult { get; set; }
 
         /// <inheritdoc />
+        /// <summary>Scenes Unity has loaded; high enough that unload rules depend on the tracked scenes only.</summary>
+        internal int LoadedSceneCount { get; set; } = 100;
+
         public bool IsActive(SceneInstance sceneInstance)
         {
             return IsActiveResult;
         }
+
+        public bool Exists(AsyncOperationHandle<SceneInstance> sceneHandle) => true;
+
+        public bool IsActivated(AsyncOperationHandle<SceneInstance> sceneHandle) => true;
+
+        public int CountLoadedScenes() => LoadedSceneCount;
     }
 }

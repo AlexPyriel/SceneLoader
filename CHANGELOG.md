@@ -1,5 +1,23 @@
 # Changelog
 
+## [3.0.0] - 2026-11-23
+
+Breaking only for projects that implement `ISceneActivationState` themselves.
+
+### Changed
+
+- `ISceneActivationState` has `Exists`, `IsActivated` and `CountLoadedScenes`.
+- `UnloadScene` of the last loaded scene returns an error result.
+
+### Fixed
+
+- A preloaded scene (`activateOnLoad: false`) no longer blocks later loads and unloads: a `Single` transition and
+  `UnloadScene` activate it first, then unload it.
+- `UnloadScene` reports success only after the scene is gone; concurrent unloads of one scene share one operation.
+- A scene unloaded outside the loader is no longer reported as loaded.
+- `Dispose` no longer waits forever behind a preloaded scene.
+- Scene loading no longer allocates on every frame.
+
 ## [2.0.0] - 2026-11-06
 
 Breaking release for projects on Zenject or Reflex. VContainer projects upgrade with no code changes.

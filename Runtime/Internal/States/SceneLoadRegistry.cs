@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Cysharp.Threading.Tasks;
 using UnityEngine.ResourceManagement.AsyncOperations;
 using UnityEngine.ResourceManagement.ResourceProviders;
 
@@ -12,6 +13,7 @@ namespace SceneLoader.Internal.States
         private readonly object _stateLock = new();
         private readonly Dictionary<string, LoadedSceneState> _loadedScenes = new();
         private readonly Dictionary<string, LoadRequestState> _inFlightAdditiveLoads = new();
+        private readonly Dictionary<string, (UniTaskCompletionSource<LoadResult> Completion, bool Activated)> _inFlightUnloads = new();
         private LoadRequestState _inFlightSingleLoad;
 
         /// <summary>
@@ -125,6 +127,51 @@ namespace SceneLoader.Internal.States
         /// <summary>
         /// Marks a request as the current exclusive single-scene load.
         /// </summary>
+        internal bool TryGetInFlightUnload(string sceneGuid, out UniTaskCompletionSource<LoadResult> completion)
+        {
+            lock (_stateLock)
+            {
+                bool found = _inFlightUnloads.TryGetValue(sceneGuid, out (UniTaskCompletionSource<LoadResult> Completion, bool Activated) unload);
+                completion = unload.Completion;
+                return found;
+            }
+        }
+
+        internal void AddInFlightUnload(string sceneGuid, UniTaskCompletionSource<LoadResult> completion, bool activated)
+        {
+            lock (_stateLock)
+            {
+                _inFlightUnloads[sceneGuid] = (completion, activated);
+            }
+        }
+
+        internal void RemoveInFlightUnload(string sceneGuid, UniTaskCompletionSource<LoadResult> completion)
+        {
+            lock (_stateLock)
+            {
+                if (_inFlightUnloads.TryGetValue(sceneGuid, out (UniTaskCompletionSource<LoadResult> Completion, bool Activated) unload) &&
+                    ReferenceEquals(unload.Completion, completion))
+                {
+                    _inFlightUnloads.Remove(sceneGuid);
+                }
+            }
+        }
+
+        internal int CountInFlightActivatedUnloads()
+        {
+            lock (_stateLock)
+            {
+                int count = 0;
+                foreach ((UniTaskCompletionSource<LoadResult> _, bool activated) in _inFlightUnloads.Values)
+                {
+                    if (activated)
+                        count++;
+                }
+
+                return count;
+            }
+        }
+
         internal void SetInFlightSingleLoad(LoadRequestState loadRequest)
         {
             lock (_stateLock)

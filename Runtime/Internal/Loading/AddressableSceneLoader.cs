@@ -110,8 +110,9 @@ namespace SceneLoader.Internal.Loading
 
             if (!sceneHandle.Result.Scene.isLoaded)
             {
-                ReleaseHandleIfValid(sceneHandle);
-                return;
+                // A scene held before activation blocks every later scene operation, and releasing it does not
+                // unload it. Let it finish, then unload it like any other scene.
+                await sceneHandle.Result.ActivateAsync();
             }
 
             AsyncOperationHandle<SceneInstance> unloadSceneHandle = Addressables.UnloadSceneAsync(sceneHandle, autoReleaseHandle: true);
@@ -128,9 +129,18 @@ namespace SceneLoader.Internal.Loading
 
         private async UniTask WaitWithProgress(AsyncOperationHandle<SceneInstance> handle)
         {
+            // Reported only when the whole percent changes: listeners usually rebuild text on every report.
+            int reportedPercent = 0;
             while (!handle.IsDone)
             {
-                _sceneLoadingProgressReporter.Report(Mathf.Min(handle.PercentComplete, 0.95f));
+                float progress = Mathf.Min(handle.PercentComplete, 0.95f);
+                int percent = Mathf.FloorToInt(progress * 100f);
+                if (percent != reportedPercent)
+                {
+                    reportedPercent = percent;
+                    _sceneLoadingProgressReporter.Report(progress);
+                }
+
                 await UniTask.Yield(PlayerLoopTiming.Update);
             }
         }

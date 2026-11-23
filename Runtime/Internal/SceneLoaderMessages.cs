@@ -59,6 +59,7 @@ namespace SceneLoader.Internal
         /// Describes an unsupported attempt to unload the last tracked single scene.
         /// </summary>
         internal const string LAST_LOADED_SINGLE_SCENE_UNLOAD_NOT_SUPPORTED = "Unloading the only remaining tracked loaded scene is not supported.";
+        internal const string LAST_LOADED_SCENE_UNLOAD_NOT_SUPPORTED = "Unity cannot unload its last loaded scene.";
 
         /// <summary>
         /// Builds a message for a conflicting in-flight activation policy on the same scene.
