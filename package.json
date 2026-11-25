@@ -8,6 +8,7 @@
     "name": "GDF"
   },
   "dependencies": {
+    "com.cysharp.unitask": "2.5.0",
     "com.unity.addressables": "2.8.1"
   },
   "keywords": [
