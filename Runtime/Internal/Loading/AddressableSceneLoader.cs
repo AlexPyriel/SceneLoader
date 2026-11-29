@@ -7,7 +7,7 @@ using UnityEngine.ResourceManagement.ResourceProviders;
 using UnityEngine.SceneManagement;
 using UnityEngine.Scripting;
 
-namespace SceneLoader.Internal.Loading
+namespace GDF.SceneLoader.Internal.Loading
 {
     /// <summary>
     /// Performs low-level scene loading, activation, and unloading operations via Addressable.

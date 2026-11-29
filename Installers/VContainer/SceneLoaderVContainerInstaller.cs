@@ -1,9 +1,9 @@
-using SceneLoader.Internal.Loading;
-using SceneLoader.Internal;
+using GDF.SceneLoader.Internal.Loading;
+using GDF.SceneLoader.Internal;
 using VContainer;
 using VContainer.Unity;
 
-namespace SceneLoader.Installers.VContainer
+namespace GDF.SceneLoader.Installers.VContainer
 {
     /// <summary>
     /// Registers SceneLoader package services for VContainer.

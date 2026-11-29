@@ -1,4 +1,4 @@
-namespace SceneLoader
+namespace GDF.SceneLoader
 {
     /// <summary>
     /// Describes the externally visible load state of an Addressables scene reference.

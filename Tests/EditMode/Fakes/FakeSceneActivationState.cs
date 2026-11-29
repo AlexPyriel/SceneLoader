@@ -1,8 +1,8 @@
-using SceneLoader.Internal;
+using GDF.SceneLoader.Internal;
 using UnityEngine.ResourceManagement.AsyncOperations;
 using UnityEngine.ResourceManagement.ResourceProviders;
 
-namespace SceneLoader.Tests.EditMode
+namespace GDF.SceneLoader.Tests.EditMode
 {
     /// <summary>
     /// Controls active-scene evaluation in edit mode tests.

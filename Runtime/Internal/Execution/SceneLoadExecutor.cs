@@ -2,14 +2,14 @@ using System;
 using System.Collections.Generic;
 using System.Threading;
 using Cysharp.Threading.Tasks;
-using SceneLoader.Internal.Loading;
-using SceneLoader.Internal.States;
+using GDF.SceneLoader.Internal.Loading;
+using GDF.SceneLoader.Internal.States;
 using UnityEngine;
 using UnityEngine.ResourceManagement.AsyncOperations;
 using UnityEngine.ResourceManagement.ResourceProviders;
 using UnityEngine.SceneManagement;
 
-namespace SceneLoader.Internal.Execution
+namespace GDF.SceneLoader.Internal.Execution
 {
     /// <summary>
     /// Executes scene load, activation, and cleanup operations.

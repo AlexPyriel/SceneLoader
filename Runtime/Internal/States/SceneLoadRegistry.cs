@@ -3,7 +3,7 @@ using Cysharp.Threading.Tasks;
 using UnityEngine.ResourceManagement.AsyncOperations;
 using UnityEngine.ResourceManagement.ResourceProviders;
 
-namespace SceneLoader.Internal.States
+namespace GDF.SceneLoader.Internal.States
 {
     /// <summary>
     /// Owns loaded-scene tracking and in-flight request bookkeeping.

@@ -1,7 +1,7 @@
 using UnityEngine.ResourceManagement.AsyncOperations;
 using UnityEngine.ResourceManagement.ResourceProviders;
 
-namespace SceneLoader.Internal
+namespace GDF.SceneLoader.Internal
 {
     /// <summary>
     /// Reads the state of Unity scenes for the loader: which one is active, which loaded scenes still exist,

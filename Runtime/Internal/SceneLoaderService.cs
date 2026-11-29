@@ -2,14 +2,14 @@ using System;
 using System.Collections.Generic;
 using System.Threading;
 using Cysharp.Threading.Tasks;
-using SceneLoader.Internal.Execution;
-using SceneLoader.Internal.Loading;
-using SceneLoader.Internal.States;
+using GDF.SceneLoader.Internal.Execution;
+using GDF.SceneLoader.Internal.Loading;
+using GDF.SceneLoader.Internal.States;
 using UnityEngine.AddressableAssets;
 using UnityEngine.SceneManagement;
 using UnityEngine.Scripting;
 
-namespace SceneLoader.Internal
+namespace GDF.SceneLoader.Internal
 {
     /// <summary>
     /// Implements <see cref="ISceneLoaderService"/> and performs sequential scene loading.

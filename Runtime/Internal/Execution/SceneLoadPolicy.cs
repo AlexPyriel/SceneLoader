@@ -1,7 +1,7 @@
-using SceneLoader.Internal.States;
+using GDF.SceneLoader.Internal.States;
 using UnityEngine.SceneManagement;
 
-namespace SceneLoader.Internal.Execution
+namespace GDF.SceneLoader.Internal.Execution
 {
     /// <summary>
     /// Encapsulates scene load acceptance rules and duplicate-request policy.

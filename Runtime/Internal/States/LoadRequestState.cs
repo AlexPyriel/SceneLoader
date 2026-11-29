@@ -3,7 +3,7 @@ using Cysharp.Threading.Tasks;
 using UnityEngine.AddressableAssets;
 using UnityEngine.SceneManagement;
 
-namespace SceneLoader.Internal.States
+namespace GDF.SceneLoader.Internal.States
 {
     /// <summary>
     /// Represents a single in-flight scene load request and its completion state.

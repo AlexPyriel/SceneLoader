@@ -1,6 +1,6 @@
 using System;
 
-namespace SceneLoader
+namespace GDF.SceneLoader
 {
     /// <summary>
     /// Exposes scene loading progress for UI and orchestration layers.

@@ -4,7 +4,7 @@ using UnityEngine.ResourceManagement.AsyncOperations;
 using UnityEngine.ResourceManagement.ResourceProviders;
 using UnityEngine.SceneManagement;
 
-namespace SceneLoader.Internal.Loading
+namespace GDF.SceneLoader.Internal.Loading
 {
     /// <summary>
     /// Low-level Addressables scene operations behind <see cref="ISceneLoaderService"/>; replace it to load scenes from another source.

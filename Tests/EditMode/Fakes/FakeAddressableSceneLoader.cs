@@ -1,14 +1,14 @@
 using System;
 using System.Collections.Generic;
 using Cysharp.Threading.Tasks;
-using SceneLoader.Internal.Loading;
+using GDF.SceneLoader.Internal.Loading;
 using UnityEngine.AddressableAssets;
 using UnityEngine.ResourceManagement;
 using UnityEngine.ResourceManagement.AsyncOperations;
 using UnityEngine.ResourceManagement.ResourceProviders;
 using UnityEngine.SceneManagement;
 
-namespace SceneLoader.Tests.EditMode
+namespace GDF.SceneLoader.Tests.EditMode
 {
     /// <summary>
     /// Captures low-level loader interactions for edit mode tests.

@@ -3,14 +3,14 @@ using System.Collections;
 using System.Collections.Generic;
 using Cysharp.Threading.Tasks;
 using NUnit.Framework;
-using SceneLoader.Internal;
-using SceneLoader.Internal.Loading;
+using GDF.SceneLoader.Internal;
+using GDF.SceneLoader.Internal.Loading;
 using UnityEngine;
 using UnityEngine.AddressableAssets;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
 
-namespace SceneLoader.Tests.PlayMode
+namespace GDF.SceneLoader.Tests.PlayMode
 {
     /// <summary>
     /// Scene flows on real Addressables scenes. Runs only in the package test host, which provides the scenes

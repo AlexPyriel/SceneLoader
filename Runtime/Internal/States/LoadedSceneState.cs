@@ -2,7 +2,7 @@ using UnityEngine.ResourceManagement.AsyncOperations;
 using UnityEngine.ResourceManagement.ResourceProviders;
 using UnityEngine.SceneManagement;
 
-namespace SceneLoader.Internal.States
+namespace GDF.SceneLoader.Internal.States
 {
     /// <summary>
     /// Stores the tracked handle and load mode for a loaded scene.

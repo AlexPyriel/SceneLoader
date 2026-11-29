@@ -1,4 +1,4 @@
-namespace SceneLoader
+namespace GDF.SceneLoader
 {
     /// <summary>
     /// Represents the result of an Addressables-backed scene operation with an optional failure description.

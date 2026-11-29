@@ -2,13 +2,13 @@ using System;
 using System.Collections;
 using Cysharp.Threading.Tasks;
 using NUnit.Framework;
-using SceneLoader.Internal;
+using GDF.SceneLoader.Internal;
 using UnityEngine;
 using UnityEngine.AddressableAssets;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
 
-namespace SceneLoader.Tests.EditMode
+namespace GDF.SceneLoader.Tests.EditMode
 {
     /// <summary>
     /// Covers the public scene loader contract and the main orchestration policy branches.

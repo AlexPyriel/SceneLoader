@@ -1,4 +1,4 @@
-namespace SceneLoader.Internal
+namespace GDF.SceneLoader.Internal
 {
     /// <summary>
     /// Centralizes runtime-facing scene loader error and warning messages.

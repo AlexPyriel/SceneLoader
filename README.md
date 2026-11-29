@@ -43,7 +43,7 @@ numbers from a package's own `dependencies`, so it cannot fetch git-hosted ones 
 already has:
 
 ```json
-"com.gdf.scene-loader": "https://github.com/AlexPyriel/SceneLoader.git#v3.0.0",
+"com.gdf.scene-loader": "https://github.com/AlexPyriel/SceneLoader.git#v4.0.0",
 "com.cysharp.unitask": "https://github.com/Cysharp/UniTask.git?path=src/UniTask/Assets/Plugins/UniTask#2.5.11"
 ```
 
@@ -52,7 +52,7 @@ For development tracking (not recommended for production), use `#main` instead o
 You can also install it from Unity Package Manager:
 
 - `Window -> Package Manager -> + -> Add package from git URL...`
-- `https://github.com/AlexPyriel/SceneLoader.git#v3.0.0`
+- `https://github.com/AlexPyriel/SceneLoader.git#v4.0.0`
 
 ## Quick Start
 
@@ -62,7 +62,7 @@ You can also install it from Unity Package Manager:
 
 ```csharp
 using Cysharp.Threading.Tasks;
-using SceneLoader;
+using GDF.SceneLoader;
 using UnityEngine.AddressableAssets;
 
 public sealed class GameFlow
@@ -161,8 +161,8 @@ The package ships only a VContainer installer. Other containers bind the public 
 Zenject (`MonoInstaller` or `Installer`):
 
 ```csharp
-using SceneLoader.Internal;
-using SceneLoader.Internal.Loading;
+using GDF.SceneLoader.Internal;
+using GDF.SceneLoader.Internal.Loading;
 
 Container.BindInterfacesTo<SceneLoadingProgress>().AsSingle();
 Container.Bind<IAddressableSceneLoader>().To<AddressableSceneLoader>().AsSingle();
@@ -173,8 +173,8 @@ Container.Bind<ISceneLoaderService>().To<SceneLoaderService>().AsSingle();
 Reflex (`IInstaller`):
 
 ```csharp
-using SceneLoader.Internal;
-using SceneLoader.Internal.Loading;
+using GDF.SceneLoader.Internal;
+using GDF.SceneLoader.Internal.Loading;
 
 builder.AddSingleton(typeof(SceneLoadingProgress), typeof(ISceneLoadingProgress), typeof(ISceneLoadingProgressReporter));
 builder.AddSingleton(typeof(AddressableSceneLoader), typeof(IAddressableSceneLoader));

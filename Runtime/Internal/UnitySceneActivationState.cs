@@ -3,7 +3,7 @@ using UnityEngine.ResourceManagement.ResourceProviders;
 using UnityEngine.SceneManagement;
 using UnityEngine.Scripting;
 
-namespace SceneLoader.Internal
+namespace GDF.SceneLoader.Internal
 {
     /// <summary>
     /// Default Unity-backed implementation for active scene inspection.

@@ -3,7 +3,7 @@ using Cysharp.Threading.Tasks;
 using UnityEngine.AddressableAssets;
 using UnityEngine.SceneManagement;
 
-namespace SceneLoader
+namespace GDF.SceneLoader
 {
     /// <summary>
     /// Defines the contract for loading and transitioning Unity Addressables scenes by reference.

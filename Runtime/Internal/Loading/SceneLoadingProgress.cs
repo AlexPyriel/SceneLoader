@@ -1,7 +1,7 @@
 using System;
 using UnityEngine.Scripting;
 
-namespace SceneLoader.Internal.Loading
+namespace GDF.SceneLoader.Internal.Loading
 {
     /// <summary>
     /// Default scene loading progress implementation for the package.

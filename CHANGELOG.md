@@ -1,5 +1,12 @@
 # Changelog
 
+## [4.0.0] - Unreleased
+
+### Changed (breaking)
+
+- Namespaces carry the `GDF.` prefix: `SceneLoader` → `GDF.SceneLoader` (with `.Internal` and
+  `.Installers.VContainer`). Replace `using SceneLoader;` with `using GDF.SceneLoader;`. Assembly names do not change.
+
 ## [3.0.0] - 2026-11-29
 
 Breaking only for projects that implement `ISceneActivationState` themselves.

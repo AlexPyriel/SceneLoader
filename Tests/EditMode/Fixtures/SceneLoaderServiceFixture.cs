@@ -1,7 +1,7 @@
 using System;
-using SceneLoader.Internal;
+using GDF.SceneLoader.Internal;
 
-namespace SceneLoader.Tests.EditMode
+namespace GDF.SceneLoader.Tests.EditMode
 {
     /// <summary>
     /// Builds the scene loader test subject and its supporting fake loader.
