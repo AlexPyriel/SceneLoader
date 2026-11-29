@@ -5,6 +5,7 @@ using UnityEngine.AddressableAssets;
 using UnityEngine.ResourceManagement.AsyncOperations;
 using UnityEngine.ResourceManagement.ResourceProviders;
 using UnityEngine.SceneManagement;
+using UnityEngine.Scripting;
 
 namespace SceneLoader.Internal.Loading
 {
@@ -19,6 +20,7 @@ namespace SceneLoader.Internal.Loading
         /// Creates the scene loader with a progress receiver.
         /// </summary>
         /// <param name="sceneLoadingProgressReporter">Package-owned writable progress sink.</param>
+        [Preserve]
         public AddressableSceneLoader(ISceneLoadingProgressReporter sceneLoadingProgressReporter)
         {
             _sceneLoadingProgressReporter = sceneLoadingProgressReporter;

@@ -7,6 +7,7 @@ using SceneLoader.Internal.Loading;
 using SceneLoader.Internal.States;
 using UnityEngine.AddressableAssets;
 using UnityEngine.SceneManagement;
+using UnityEngine.Scripting;
 
 namespace SceneLoader.Internal
 {
@@ -25,6 +26,7 @@ namespace SceneLoader.Internal
         /// <summary>Creates the service over the Addressables loader and the active-scene probe.</summary>
         /// <param name="sceneLoadService">Low-level scene operations, normally <see cref="AddressableSceneLoader"/>.</param>
         /// <param name="sceneActivationState">Active-scene probe, normally <see cref="UnitySceneActivationState"/>.</param>
+        [Preserve]
         public SceneLoaderService(IAddressableSceneLoader sceneLoadService, ISceneActivationState sceneActivationState)
         {
             _disposeToken = _disposeCancellationTokenSource.Token;

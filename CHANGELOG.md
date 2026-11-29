@@ -17,6 +17,8 @@ Breaking only for projects that implement `ISceneActivationState` themselves.
 - A scene unloaded outside the loader is no longer reported as loaded.
 - `Dispose` no longer waits forever behind a preloaded scene.
 - Scene loading no longer allocates on every frame.
+- The services start under Medium and High managed code stripping: their constructors are marked `[Preserve]`,
+  so VContainer can still create them after the Unity linker runs.
 
 ## [2.0.0] - 2026-11-06
 

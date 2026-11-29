@@ -1,12 +1,14 @@
 using UnityEngine.ResourceManagement.AsyncOperations;
 using UnityEngine.ResourceManagement.ResourceProviders;
 using UnityEngine.SceneManagement;
+using UnityEngine.Scripting;
 
 namespace SceneLoader.Internal
 {
     /// <summary>
     /// Default Unity-backed implementation for active scene inspection.
     /// </summary>
+    [Preserve]
     public sealed class UnitySceneActivationState : ISceneActivationState
     {
         /// <inheritdoc />

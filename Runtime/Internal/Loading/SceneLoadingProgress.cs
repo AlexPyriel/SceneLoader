@@ -1,10 +1,12 @@
 using System;
+using UnityEngine.Scripting;
 
 namespace SceneLoader.Internal.Loading
 {
     /// <summary>
     /// Default scene loading progress implementation for the package.
     /// </summary>
+    [Preserve]
     public sealed class SceneLoadingProgress : ISceneLoadingProgress, ISceneLoadingProgressReporter
     {
         /// <inheritdoc />
