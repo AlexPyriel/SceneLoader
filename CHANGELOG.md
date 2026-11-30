@@ -2,6 +2,8 @@
 
 ## [4.0.0] - 2026-11-30
 
+Breaking release: the namespace becomes `GDF.SceneLoader`; code that uses the package changes one `using`.
+
 ### Changed (breaking)
 
 - Namespaces carry the `GDF.` prefix: `SceneLoader` → `GDF.SceneLoader` (with `.Internal` and
