@@ -73,6 +73,15 @@ namespace GDF.SceneLoader.Internal.States
         /// Tries to complete the request with the supplied result.
         /// </summary>
         /// <param name="result">Final result visible to callers.</param>
+        /// <summary>Callers waiting for this request; a request with no caller left can be withdrawn.</summary>
+        internal int Waiters { get; private set; }
+
+        internal void AddWaiter() => Waiters++;
+
+        /// <summary>Removes a waiting caller.</summary>
+        /// <returns>Callers still waiting.</returns>
+        internal int RemoveWaiter() => Waiters = System.Math.Max(0, Waiters - 1);
+
         internal void TrySetResult(LoadResult result)
         {
             CompletionSource.TrySetResult(result);

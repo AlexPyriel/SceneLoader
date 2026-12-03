@@ -1,6 +1,6 @@
 {
   "name": "com.gdf.scene-loader",
-  "version": "4.0.1",
+  "version": "5.0.0",
   "displayName": "GDF Scene Loader",
   "description": "Addressables-backed scene loading and transition service with exclusive single-scene transitions and parallel additive scene loads.",
   "unity": "6000.0",

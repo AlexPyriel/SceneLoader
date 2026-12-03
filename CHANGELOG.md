@@ -1,5 +1,20 @@
 # Changelog
 
+## [5.0.0] - 2026-12-03
+
+Breaking release: `LoadScene` takes a cancellation token.
+
+### Added
+
+- `LoadResult.Canceled`: the caller canceled the load through its token.
+
+### Changed (breaking)
+
+- `ISceneLoaderService.LoadScene` takes an optional `CancellationToken` as its last parameter; a class that implements
+  the interface (a test fake) adds it. A canceled caller gets its result at once. An additive scene nobody else waits
+  for is unloaded as soon as Addressables finishes loading it, and a new load of it starts afresh; a single-scene load
+  always completes, because the scene it replaces may already be gone.
+
 ## [4.0.1] - 2026-11-30
 
 Patch release: the 4.0.0 changelog section opens with its summary. No code changes.

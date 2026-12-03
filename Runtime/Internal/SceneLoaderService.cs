@@ -55,11 +55,17 @@ namespace GDF.SceneLoader.Internal
             AssetReference sceneReference,
             LoadSceneMode loadSceneMode = LoadSceneMode.Single,
             bool activateOnLoad = true,
-            bool reportProgress = false)
+            bool reportProgress = false,
+            CancellationToken cancellationToken = default)
         {
             if (!TryGetSceneGuid(sceneReference, out string sceneGuid))
             {
                 return LoadResult.CreateError(SceneLoaderMessages.INVALID_SCENE_REFERENCE);
+            }
+
+            if (cancellationToken.IsCancellationRequested)
+            {
+                return LoadResult.CreateCanceled();
             }
 
             ForgetIfGone(sceneGuid);
@@ -90,7 +96,31 @@ namespace GDF.SceneLoader.Internal
                     return LoadResult.CreateError(SceneLoaderMessages.SERVICE_DISPOSED);
                 }
 
-                return await loadRequest.CompletionSource.Task;
+                // A caller without a token waits to the end, so a request it joined is never withdrawn.
+                loadRequest.AddWaiter();
+                if (!cancellationToken.CanBeCanceled)
+                {
+                    return await loadRequest.CompletionSource.Task;
+                }
+
+                (bool canceled, LoadResult result) = await loadRequest.CompletionSource.Task
+                    .AttachExternalCancellation(cancellationToken)
+                    .SuppressCancellationThrow();
+                if (!canceled)
+                {
+                    loadRequest.RemoveWaiter();
+                    return result;
+                }
+
+                // Nobody else waits for an additive scene: withdraw it, the executor unloads it once Addressables finishes.
+                if (loadRequest.RemoveWaiter() == 0 && loadRequest.LoadSceneMode == LoadSceneMode.Additive)
+                {
+                    // A new load of the scene starts afresh instead of joining the withdrawn one.
+                    _sceneRegistry.ClearInFlightAdditiveLoadIfMatches(loadRequest);
+                    loadRequest.Cancel(SceneLoaderMessages.LOAD_CANCELED);
+                }
+
+                return LoadResult.CreateCanceled();
             }
             catch (OperationCanceledException) when (_disposeToken.IsCancellationRequested)
             {

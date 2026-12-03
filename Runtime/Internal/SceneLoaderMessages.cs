@@ -31,6 +31,11 @@ namespace GDF.SceneLoader.Internal
         internal const string LOAD_CANCELED_BY_DISPOSE = "Scene load was canceled because the service was disposed.";
 
         /// <summary>
+        /// Describes a load the caller canceled through its cancellation token.
+        /// </summary>
+        internal const string LOAD_CANCELED = "Scene load was canceled.";
+
+        /// <summary>
         /// Describes a load canceled because a newer single-scene transition superseded it.
         /// </summary>
         internal const string LOAD_CANCELED_BY_SINGLE_TRANSITION = "Scene load was canceled because a single-scene transition started.";

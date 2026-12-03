@@ -29,6 +29,9 @@ Assembly name: `GDF.SceneLoader`
 - A scene unloaded outside the loader is forgotten, so it can be loaded again.
 - Progress is reported only when it changes by a whole percent.
 - Explicit operation result via `LoadResult`.
+- `LoadScene` takes a `CancellationToken`: a canceled caller gets a `LoadResult` with `Canceled` at once. Addressables
+  cannot stop a load midway, so an additive scene nobody else waits for is unloaded as soon as it has loaded, and a new
+  load of it starts afresh; a single-scene load always completes, because the scene it replaces may already be gone.
 
 ## Requirements
 
@@ -43,7 +46,7 @@ numbers from a package's own `dependencies`, so it cannot fetch git-hosted ones 
 already has:
 
 ```json
-"com.gdf.scene-loader": "https://github.com/AlexPyriel/SceneLoader.git#v4.0.1",
+"com.gdf.scene-loader": "https://github.com/AlexPyriel/SceneLoader.git#v5.0.0",
 "com.cysharp.unitask": "https://github.com/Cysharp/UniTask.git?path=src/UniTask/Assets/Plugins/UniTask#2.5.11"
 ```
 
@@ -52,7 +55,7 @@ For development tracking (not recommended for production), use `#main` instead o
 You can also install it from Unity Package Manager:
 
 - `Window -> Package Manager -> + -> Add package from git URL...`
-- `https://github.com/AlexPyriel/SceneLoader.git#v4.0.1`
+- `https://github.com/AlexPyriel/SceneLoader.git#v5.0.0`
 
 ## Quick Start
 
@@ -111,6 +114,16 @@ Use `reportProgress: true` only for the load that should own the shared `ISceneL
 transition. For example, a loading scene can be shown first with `reportProgress: false`, while the later additive
 target-scene load reports the progress that drives the visible loading bar.
 
+Pass a token to stop waiting for a load that no longer matters, such as an overlay of a screen that was closed:
+
+```csharp
+LoadResult result = await _sceneLoader.LoadScene(_hudScene, LoadSceneMode.Additive, cancellationToken: destroyCancellationToken);
+if (result.Canceled)
+{
+    return;
+}
+```
+
 `GetState` is useful when the outer flow needs to make a decision before calling into the loader:
 
 ```csharp
@@ -119,6 +132,12 @@ if (_sceneLoader.GetState(gameplaySceneReference) == ESceneLoadState.Loading)
     return;
 }
 ```
+
+## Upgrading from 4.x
+
+- Calls of `LoadScene` without a token do not change.
+- A class that implements `ISceneLoaderService`, such as a test fake, adds the parameter
+  `CancellationToken cancellationToken = default` to its `LoadScene`.
 
 ## Tests
 

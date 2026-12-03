@@ -15,14 +15,23 @@ namespace GDF.SceneLoader
         /// </summary>
         public string Error { get; }
 
-        private LoadResult(bool success, string error = null)
+        /// <summary>
+        /// Gets whether the caller canceled the operation through its cancellation token; <see cref="Success"/> is then
+        /// <see langword="false"/> and <see cref="Error"/> says so.
+        /// </summary>
+        public bool Canceled { get; }
+
+        private LoadResult(bool success, string error = null, bool canceled = false)
         {
             Success = success;
             Error = error;
+            Canceled = canceled;
         }
 
         internal static LoadResult CreateSuccess() => new(true);
 
         internal static LoadResult CreateError(string error) => new(false, error);
+
+        internal static LoadResult CreateCanceled() => new(false, Internal.SceneLoaderMessages.LOAD_CANCELED, true);
     }
 }
